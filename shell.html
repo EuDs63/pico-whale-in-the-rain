@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#020a15">
+<title>借雨见鲸 · A Whale in the Rain</title>
+<link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}html,body{margin:0;background:#020a15;color:#edf7ff;font:15px/1.6 'Microsoft YaHei UI','PingFang SC',sans-serif;overflow:hidden;height:100%;user-select:none}
+button,input{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button{background:none;border:0;padding:0;display:inline-flex;align-items:center;justify-content:center;gap:10px;white-space:nowrap;letter-spacing:.08em;transition:background .25s,color .25s,opacity .25s}
+button:focus-visible,input:focus-visible{outline:2px solid #ffdf9a;outline-offset:6px}
+svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex-shrink:0}
+canvas{width:100%;height:100%;touch-action:none;display:block;position:fixed;inset:0;cursor:grab}canvas:active{cursor:grabbing}
+#cover,header,footer,#controls,#tip{position:fixed;pointer-events:none;transition:opacity .7s ease,visibility .7s;z-index:2}
+header,footer,#controls{display:flex;align-items:center;justify-content:space-between;left:4.3vw;right:4.3vw}
+header{top:max(24px,4.8vh)}.mark{display:flex;align-items:center;gap:14px;color:#d6e4ee;font-size:12px;letter-spacing:.27em}
+.mark svg{width:44px;height:32px;color:#ebd1a4;stroke-width:1.25}
+.tools{display:flex;gap:12px;align-items:center}.round{border-radius:50%;width:44px;height:44px;border:1px solid #badeff4a;background:#08192c50;backdrop-filter:blur(10px)}
+header button,footer button,#controls>*,#choices button{pointer-events:auto}.round:hover,.ghost:hover{background:#aed9ff20}
+#mute[data-muted="true"] .sound,#mute[data-muted="false"] .muted {display:none}
+#cover{inset:0;background:linear-gradient(90deg,rgba(1,8,18,.9),rgba(0,9,21,.62) 24%,transparent 54%),linear-gradient(0deg,#010813a8,transparent 25%)}
+#story{position:absolute;left:8vw;top:46%;transform:translateY(-50%)}
+.eyebrow{color:#f0d6a8;font:14px/1.4 Baskerville,'Times New Roman',serif;letter-spacing:.33em;display:flex;align-items:center;gap:14px}
+.eyebrow:before{content:'';height:1px;width:36px;background:#e4ca99a6}
+h1{font-family:'STKaiti','KaiTi','Noto Serif SC','Songti SC',serif;font-size:clamp(56px,6.9vw,122px);font-weight:400;line-height:1.25;margin:.18em 0 .14em;letter-spacing:.03em;color:#eff8ff;text-shadow:0 2px 32px #4ea9ff48}
+.subtitle{margin:0;color:#bcd0df;font-weight:300;letter-spacing:.17em;font-size:clamp(14px,1.17vw,20px)}
+#choices{display:flex;align-items:center;gap:14px;margin-top:clamp(26px,5.3vh,65px)}
+.filled,.ghost{height:52px;border-radius:60px;padding:0 25px;line-height:1}
+.filled{color:#172334;background:#f3dbad;box-shadow:0 0 44px #ffbd5022}.filled:hover{background:#ffebc4}
+.ghost{border:1px solid #bcd8f55c;background:#0a1c3359;backdrop-filter:blur(12px)}#start svg{width:16px;height:16px;fill:currentColor;stroke:none}
+footer{bottom:5vh;color:#abc1d4;font-size:12px;letter-spacing:.13em}footer span,footer button{display:flex;align-items:center;gap:12px}footer button{height:38px}footer button:hover{color:#fff}
+footer span:before{content:'';width:5px;height:5px;background:#f1c775;border-radius:50%;box-shadow:0 0 10px #ffc75c}
+footer svg{width:17px}
+#controls{bottom:max(22px,4.5vh);justify-content:center;gap:18px;opacity:0;visibility:hidden;padding:12px 0;filter:drop-shadow(0 1px 6px #001128)}
+#controls:before{content:'';position:absolute;z-index:-1;inset:-70px -6vw -15vh;background:linear-gradient(transparent,#020b19b8 45%,#020918e0)}
+#controls button{min-height:44px;min-width:40px}#time{color:#c6d9ea;font-size:13px;font-variant-numeric:tabular-nums;letter-spacing:.07em}
+#seek{width:min(40vw,540px);height:26px;margin:0;appearance:none;background:linear-gradient(to right,#ffe1ab var(--progress,0%),#accbe854 var(--progress,0%)) center / 100% 2px no-repeat}
+#seek::-webkit-slider-thumb{appearance:none;width:10px;height:10px;background:#ffe1ab;border-radius:100%}
+#seek::-moz-range-thumb{width:10px;height:10px;background:#ffe1ab;border:0;border-radius:100%}
+#pause.playing .start,#pause:not(.playing) .stop{display:none}
+#tip{left:50%;bottom:17%;text-align:center;letter-spacing:.17em;transform:translateX(-50%);color:#dbeeff;text-shadow:0 2px 8px #000;opacity:0;white-space:nowrap}
+body.started #cover,body.started footer,body.started .mark,body.idle header,body.idle #controls{opacity:0;visibility:hidden}
+body.started:not(.idle) #controls{opacity:1;visibility:visible}
+body.started #tip.show{opacity:.85}body.idle canvas{cursor:none}
+[hidden]{display:none!important}
+dialog{color:#e8f3ff;background:#08192df5;border:1px solid #a5cee344;border-radius:20px;box-shadow:0 24px 150px #01061088;width:min(92vw,500px);padding:32px 35px;line-height:1.85;max-height:90vh;user-select:text}
+dialog::backdrop{background:#000b1ba6;backdrop-filter:blur(12px)}
+dialog h2{margin:0 0 16px;letter-spacing:.09em;font-weight:400;font-size:22px}#message{color:#bed3e5;white-space:pre-line}
+dialog button{margin-top:23px}#xrMini{background:#0a1c3344;padding:0 10px;border-radius:8px}
+@media(max-width:760px){.mark{font-size:11px;gap:9px}.tools{gap:8px}.eyebrow{font-size:11px}.filled,.ghost{height:46px;padding:0 17px;font-size:14px}#choices{gap:10px}#controls{gap:7px;left:3vw;right:3vw}#controls button{min-width:33px}#time{font-size:12px}#story{left:6vw}.mark svg{width:35px}}
+@media(max-aspect-ratio:10/11){
+ #cover{background:linear-gradient(0deg,#010915e6 0%,#03101eab 27%,transparent 60%)}#story{left:0;right:0;top:auto;bottom:14%;text-align:center;transform:none}
+ .eyebrow,#choices{justify-content:center}.eyebrow:before{display:none}#choices{margin-top:3.6vh}h1{font-size:clamp(46px,12vw,88px)}footer{bottom:3vh}header{top:3vh}
+}
+@media(max-height:520px){header{top:10px}footer{bottom:4px}.round{height:38px;width:38px}#story{top:49%}#choices{margin-top:18px}h1{font-size:52px}.filled,.ghost{height:40px}#controls{bottom:6px}}
+</style>
+</head>
+<body>
+<canvas id="sea" aria-label="雨中鲸鱼的实时三维场景"></canvas>
+<main id="cover">
+  <div id="story">
+    <div class="eyebrow" lang="en">A WHALE IN THE RAIN</div>
+    <h1>借雨见鲸</h1>
+    <p class="subtitle">拨开雨幕，听一头鲸从身边经过。</p>
+    <div id="choices">
+      <button class="filled" id="start"><svg viewBox="0 0 20 20"><path d="M4 3Q4 1 6 2L18 9Q19 10 18 11L6 18Q4 19 4 17Z"/></svg>开始体验</button>
+      <button class="ghost" id="xr"><svg viewBox="0 0 24 24"><path d="M3 6Q12 4 21 6Q23 6 23 10V16Q23 19 20 19H17Q15 19 13 16Q12 14 11 16Q9 19 7 19H4Q1 19 1 16V10Q1 6 3 6Z"/><circle cx="7" cy="12" r="1.7"/><circle cx="17" cy="12" r="1.7"/></svg>进入 VR</button>
+    </div>
+  </div>
+</main>
+<header>
+  <div class="mark"><svg viewBox="0 0 48 32"><path d="M1 24Q9 18 18 22T34 22T47 21M6 28Q12 25 20 27T40 27M24 21C22 7 11 15 7 3C13 6 20 3 24 11C28 3 35 6 41 3C37 15 26 7 24 21Z"/></svg>沉浸短篇　/　01</div>
+  <div class="tools">
+    <button class="round" id="mute" data-muted="false" aria-label="静音" title="静音 (M)"><svg viewBox="0 0 24 24"><path d="M3 9H7L12 5V19L7 15H3Z"/><path class="sound" d="M15 8Q19 12 15 16M18 5Q25 12 18 19"/><path class="muted" d="M16 9L22 15M22 9L16 15"/></svg></button>
+    <button class="round" id="full" title="全屏 (F)" aria-label="切换全屏"><svg viewBox="0 0 24 24"><path d="M3 9V4Q3 3 4 3H9M15 3H20Q21 3 21 4V9M21 15V20Q21 21 20 21H15M9 21H4Q3 21 3 20V15"/></svg></button>
+  </div>
+</header>
+<footer><span>90 秒　·　建议佩戴耳机</span><button id="help"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/><path d="M10 9V14M10 6V6.1"/></svg>交互指南</button></footer>
+<div id="tip">左右拖动，拨开雨幕</div>
+<div id="controls">
+  <button id="home" title="返回封面" aria-label="返回封面"><svg viewBox="0 0 24 24"><path d="M14 5L7 12L14 19"/></svg></button>
+  <button id="pause" class="playing" title="暂停 / 播放（空格）" aria-label="暂停或播放"><svg viewBox="0 0 24 24"><path class="stop" d="M8 5V19M16 5V19" stroke-width="3"/><path class="start" d="M6 4L19 12L6 20Z" fill="currentColor"/></svg></button>
+  <input type="range" id="seek" aria-label="播放进度" min="0" max="90" step=".1" value="0">
+  <span id="time">0:00 / 1:30</span>
+  <button id="replay" title="重新开始" aria-label="重新开始"><svg viewBox="0 0 24 24"><path d="M4 10A8 8 0 1 1 5 17M4 4V10H10"/></svg></button>
+  <button id="xrMini" hidden>VR</button>
+</div>
+<dialog id="info"><h2 id="headline"></h2><div id="message"></div><form method="dialog"><button class="filled">知道了</button></form></dialog>
+<!-- APPLICATION -->
+</body></html>

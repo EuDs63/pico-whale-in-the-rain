@@ -1,0 +1,16 @@
+/借雨见鲸.html
+*.p12
+*.jks
+*.keystore
+*.key
+*.apk
+node_modules/
+/.tools/
+*.log
+*.tmp
+.env
+.env.*
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
